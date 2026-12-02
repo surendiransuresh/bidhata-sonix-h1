@@ -78,6 +78,14 @@ void podcastdl_safe_name(const char *title, const char *fallback, char *out, siz
 	size_t n = 0;
 	for (const unsigned char *p = (const unsigned char *)(title ? title : ""); *p && n < cap; p++) {
 		unsigned char c = *p;
+		// Emoji and other letters outside the Basic Multilingual Plane take four
+		// bytes in UTF-8, and not every card driver can store them: leave them out.
+		if (c >= 0xF0) {
+			while (p[1] && (p[1] & 0xC0) == 0x80) {
+				p++;
+			}
+			continue;
+		}
 		if (c < 0x20 || strchr("/\\*?\"<>|", c)) {
 			continue;
 		}

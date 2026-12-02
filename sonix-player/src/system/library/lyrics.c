@@ -6,6 +6,7 @@
 #include <string.h>
 
 #include "src/system/library/metadata.h"
+#include "src/system/library/tamil_shape.h"
 
 #define LYRICS_FILE_MAX (256 * 1024)
 #define LYRICS_LINES_MAX 4000
@@ -129,6 +130,13 @@ static char *read_text_file(const char *path) {
 	size_t len = buf ? fread(buf, 1, LYRICS_FILE_MAX, f) : 0;
 	fclose(f);
 	char *text = len > 0 ? to_utf8(buf, len) : NULL;
+    if (text) {
+        char *fixed = tamil_visual_order(text);
+        if (fixed) {
+            free(text);
+            text = fixed;
+        }
+    }
 	free(buf);
 	return text;
 }
